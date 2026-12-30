@@ -66,12 +66,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
         <div className="overflow-y-auto grid grid-cols-1 sm:grid-cols-2">
           {/* Interactive Multi-Photo Stage */}
-          <div className="relative bg-[#FAFAFA] p-5 sm:p-7 flex flex-col items-center justify-center min-h-[260px] sm:min-h-[360px] gap-3">
-            {product.discountBadge && (
-              <span className="absolute top-4 start-4 px-3 py-1 rounded-full bg-[#B54268] text-white text-xs font-bold z-10">
-                {product.discountBadge[lang]}
-              </span>
-            )}
+          <div className="relative bg-white p-3 sm:p-5 flex flex-col items-center justify-center min-h-[290px] sm:min-h-[390px] gap-3">
             <button
               type="button"
               onClick={() => {
@@ -81,7 +76,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 }
               }}
               aria-label={product.name[lang]}
-              className={`w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center focus:outline-none ${
+              className={`w-full max-w-[300px] sm:max-w-[320px] aspect-[4/4.4] flex items-center justify-center focus:outline-none ${
                 images.length > 1 ? 'cursor-pointer' : 'cursor-default'
               }`}
             >

@@ -15,7 +15,7 @@ export const SpecialOffersBanner: React.FC<SpecialOffersBannerProps> = ({
   onOpenGiftOffer,
 }) => (
   <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-2">
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#681C39] via-[#B54268] to-[#4A182B] px-6 py-7 sm:py-10 text-center text-white shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#5B1732] via-[#A6345B] to-[#4A1429] px-5 sm:px-10 py-10 sm:py-14 text-center text-white shadow-[0_18px_46px_rgba(91,23,50,0.28)] min-h-[255px] sm:min-h-[290px] flex items-center justify-center">
       {/* Subtle geometric radial accents */}
       <div
         className="pointer-events-none absolute -top-16 -start-16 w-48 h-48 rounded-full border border-white/10"
@@ -25,25 +25,60 @@ export const SpecialOffersBanner: React.FC<SpecialOffersBannerProps> = ({
         className="pointer-events-none absolute -bottom-20 -end-12 w-56 h-56 rounded-full border border-[#F4D6C8]/15"
         aria-hidden="true"
       />
+
+      {/* Ambient VIP Rose-Gold Spotlight Glows */}
+      <div
+        className="pointer-events-none absolute start-[4%] sm:start-[9%] top-1/2 -translate-y-1/2 w-32 h-32 sm:w-48 sm:h-48 rounded-full bg-[#FF8EB4]/25 blur-3xl animate-vip-aura"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute end-[4%] sm:end-[9%] top-1/2 -translate-y-1/2 w-32 h-32 sm:w-48 sm:h-48 rounded-full bg-[#FAD2B8]/22 blur-3xl animate-vip-aura"
+        aria-hidden="true"
+      />
+
+      {/* VIP Soaring Product 1: Bioderma Sébium Gel Moussant (Left / Start) */}
+      <div
+        className="pointer-events-none select-none absolute start-1 sm:start-6 lg:start-12 bottom-3 sm:bottom-5 z-0 w-24 sm:w-32 lg:w-40 opacity-90 sm:opacity-100"
+        aria-hidden="true"
+      >
+        <img
+          src="/assets/aistudio/vip_bioderma_cutout.png"
+          alt=""
+          className="w-full h-auto object-contain animate-vip-fly-left drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)]"
+        />
+      </div>
+
+      {/* VIP Soaring Product 2: KIKO Milano Mascara (Right / End) */}
+      <div
+        className="pointer-events-none select-none absolute end-1 sm:end-6 lg:end-12 bottom-3 sm:bottom-5 z-0 w-24 sm:w-32 lg:w-40 opacity-90 sm:opacity-100"
+        aria-hidden="true"
+      >
+        <img
+          src="/assets/aistudio/vip_kiko_cutout.png"
+          alt=""
+          className="w-full h-auto object-contain animate-vip-fly-right drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)]"
+        />
+      </div>
+
       <div className="relative z-10 max-w-xl mx-auto">
-        <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-wide text-[#FFF8FA]">
+        <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-wide text-[#FFF8FA] drop-shadow-[0_3px_14px_rgba(0,0,0,0.35)]">
           {UI_COPY.specialOffersTitle[lang]}
         </h2>
-        <p className="text-[11px] sm:text-xs tracking-[0.18em] text-[#F4D6C8] mt-2 font-medium">
+        <p className="text-[11px] sm:text-xs tracking-[0.18em] text-[#FCE0D4] mt-2 font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
           {UI_COPY.specialOffersEyebrow[lang]}
         </p>
-        <div className="mt-4 flex items-center justify-center gap-3 flex-wrap">
+        <div className="mt-5 flex items-center justify-center gap-3 flex-wrap">
           <button
             type="button"
             onClick={onExplore}
-            className="px-5 py-2 rounded-full border border-white/50 bg-black/25 hover:bg-white hover:text-[#681C39] text-white text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-full border border-white/55 bg-black/30 backdrop-blur-xs hover:bg-white hover:text-[#681C39] text-white text-xs font-semibold tracking-wider transition-colors cursor-pointer"
           >
             {UI_COPY.shopNow[lang]} {lang === 'ar' ? '←' : '→'}
           </button>
           <button
             type="button"
             onClick={onOpenGiftOffer}
-            className="px-5 py-2 rounded-full bg-[#F4D6C8] text-[#331420] hover:bg-white text-xs font-bold transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-[#F4D6C8] text-[#331420] hover:bg-white text-xs font-bold shadow-md transition-colors cursor-pointer"
           >
             {lang === 'ar' ? 'شاهد عرض المجموعة 50%' : 'View 50% Collection Offer'}
           </button>

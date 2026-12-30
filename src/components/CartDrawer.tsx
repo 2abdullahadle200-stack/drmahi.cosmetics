@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   Minus,
@@ -13,6 +13,9 @@ import {
   AlertCircle,
   MapPin,
   Store,
+  Loader2,
+  ClipboardCheck,
+  PackageCheck,
 } from 'lucide-react';
 import { BRAND_CONFIG, UI_COPY } from '../data/storeData';
 import { CartItem, Language, OrderRecord, Product } from '../types/store';
@@ -32,7 +35,7 @@ interface CartDrawerProps {
   onOrderUpdated?: (order: OrderRecord) => void;
 }
 
-type CartStep = 'cart' | 'checkout' | 'success';
+type CartStep = 'cart' | 'checkout' | 'processing' | 'success';
 
 type FormFieldErrors = Partial<Record<'name' | 'phone' | 'city' | 'address', string>>;
 
@@ -76,6 +79,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [errors, setErrors] = useState<FormFieldErrors>({});
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
+  const [pendingIsEdit, setPendingIsEdit] = useState(false);
+  const [prepStage, setPrepStage] = useState(0);
+  const [whatsappSent, setWhatsappSent] = useState(false);
+  const [confirmBlockedMsg, setConfirmBlockedMsg] = useState(false);
+
+  useEffect(() => {
+    if (step !== 'processing') return;
+    setPrepStage(0);
+    const t1 = window.setTimeout(() => setPrepStage(1), 650);
+    const t2 = window.setTimeout(() => setPrepStage(2), 1400);
+    const t3 = window.setTimeout(() => setPrepStage(3), 2150);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, [step, lastOrder?.id]);
 
   if (!open) return null;
 
@@ -262,12 +282,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     };
 
     setLastOrder(order);
-    if (editingOrderId && onOrderUpdated) {
-      onOrderUpdated(order);
-    } else {
-      onOrderPlaced(order);
+    setPendingIsEdit(Boolean(editingOrderId));
+    setWhatsappSent(false);
+    setConfirmBlockedMsg(false);
+    setStep('processing');
+  };
+
+  const handleFinalizeBooking = () => {
+    if (!lastOrder) return;
+    if (!whatsappSent) {
+      setConfirmBlockedMsg(true);
+      return;
     }
+    if (pendingIsEdit && onOrderUpdated) {
+      onOrderUpdated(lastOrder);
+    } else {
+      onOrderPlaced(lastOrder);
+    }
+    setPendingIsEdit(false);
     setEditingOrderId(null);
+    setConfirmBlockedMsg(false);
     onClearCart();
     setStep('success');
   };
@@ -298,6 +332,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       );
     }
     setErrors({});
+    setWhatsappSent(false);
+    setConfirmBlockedMsg(false);
     setStep('checkout');
   };
 
@@ -323,7 +359,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     if (lang === 'ar') {
       return [
-        `✨ *مرحباً د. ماهي كوزماتيكس — طلب جديد* ✨`,
+        `✨ *تم الطلب بنجاح — د. ماهي كوزماتيكس* ✨`,
         `━━━━━━━━━━━━━━━━━━`,
         `🧾 *رقم الطلب:* #${order.id.replace('ORD-', '')}`,
         `📅 *التاريخ:* ${order.date}`,
@@ -360,7 +396,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
 
     return [
-      `✨ *Hello Dr. Mahi Cosmetics — New Order* ✨`,
+      `✨ *Order Placed — Dr. Mahi Cosmetics* ✨`,
       `━━━━━━━━━━━━━━━━━━`,
       `🧾 *Order No:* #${order.id.replace('ORD-', '')}`,
       `📅 *Date:* ${order.date}`,
@@ -394,7 +430,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   };
 
   const handleClose = () => {
-    if (step === 'success') {
+    if (step === 'success' || step === 'processing') {
       setStep('cart');
       setFulfillmentType('delivery');
       setPromoApplied(false);
@@ -403,6 +439,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       setPromoInput('');
       setPromoError('');
       setEditingOrderId(null);
+      setPendingIsEdit(false);
+      setWhatsappSent(false);
+      setConfirmBlockedMsg(false);
       setErrors({});
     }
     onClose();
@@ -426,9 +465,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       {/* Drawer */}
-      <aside className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-fade">
+      <aside className="relative z-10 w-full max-w-md bg-white h-full max-h-[100dvh] shadow-2xl flex flex-col overflow-hidden animate-fade">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between gap-3">
+        <div className="shrink-0 px-5 py-4 border-b border-neutral-200 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {step === 'checkout' && (
               <button
@@ -443,7 +482,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <h2 className="text-base font-bold text-neutral-900">
               {step === 'cart' && UI_COPY.yourCart[lang]}
               {step === 'checkout' && UI_COPY.checkoutTitle[lang]}
-              {step === 'success' && UI_COPY.orderConfirmed[lang]}
+              {step === 'processing' &&
+                (lang === 'ar' ? 'جارٍ تجهيز وطلب الأوردر' : 'Preparing Your Order')}
+              {step === 'success' && (lang === 'ar' ? 'تم الحجز بنجاح' : 'Booking Confirmed')}
             </h2>
           </div>
           <button
@@ -504,7 +545,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {/* Items List */}
-                <div className="flex-1 overflow-y-auto px-5 divide-y divide-neutral-100">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain cart-scroll px-5 divide-y divide-neutral-100">
                   {detailedItems.map(({ product, quantity }) => (
                     <div key={product.id} className="py-4 flex gap-3.5">
                       <div className="w-18 h-18 rounded-xl border border-neutral-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
@@ -641,10 +682,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </>
         )}
 
-        {/* Checkout Form with Strict Friendly Inline Validation */}
+        {/* Checkout Form with Smooth Visible Scrollbar & Strict Friendly Inline Validation */}
         {step === 'checkout' && (
-          <form onSubmit={handleConfirmOrder} noValidate className="flex-1 flex flex-col">
-            <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
+          <form onSubmit={handleConfirmOrder} noValidate className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain cart-scroll p-5 space-y-3.5">
               {editingOrderId && (
                 <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
                   {lang === 'ar'
@@ -893,145 +934,450 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </form>
         )}
 
-        {/* Confirmation View — Separate Clean Rows + Edit Details + WhatsApp Invoice */}
-        {step === 'success' && lastOrder && (
-          <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-5 text-center">
-            <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-bold text-[#331420]">{UI_COPY.orderConfirmed[lang]}</h3>
-            <p className="text-sm font-extrabold text-[#B54268] mt-1 tabular-nums">
-              #{lastOrder.id.replace('ORD-', '')}
-            </p>
-            <p className="text-[11px] text-neutral-500 mt-0.5 tabular-nums">{lastOrder.date}</p>
-
-            {/* Detailed Row-by-Row Order Card */}
-            <div className="w-full mt-4 p-4 rounded-2xl bg-[#FDF2F6]/65 border border-rose-100 text-start text-xs space-y-2">
-              <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
-                <div className="flex justify-between gap-3">
-                  <span className="text-[#8F6877] font-medium shrink-0">
-                    {lang === 'ar' ? 'طريقة الاستلام:' : 'Fulfillment:'}
-                  </span>
-                  <span className="font-bold text-[#B54268] text-end">
-                    {lastOrder.fulfillmentType === 'pickup'
-                      ? lang === 'ar'
-                        ? 'حجز واستلام من الفرع'
-                        : 'Branch Pickup'
-                      : lang === 'ar'
-                      ? 'توصيل لباب البيت'
-                      : 'Home Delivery'}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[#8F6877] font-medium shrink-0">
-                    {lang === 'ar' ? 'الاسم:' : 'Name:'}
-                  </span>
-                  <span className="font-bold text-[#331420] text-end">{lastOrder.customerName}</span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[#8F6877] font-medium shrink-0">
-                    {lang === 'ar' ? 'الموبايل:' : 'Phone:'}
-                  </span>
-                  <span className="font-semibold text-[#331420] tabular-nums" dir="ltr">
-                    {lastOrder.phone}
-                  </span>
-                </div>
-                {lastOrder.fulfillmentType === 'pickup' ? (
-                  <div className="flex justify-between gap-3">
-                    <span className="text-[#8F6877] font-medium shrink-0">
-                      {lang === 'ar' ? 'الفرع:' : 'Branch:'}
-                    </span>
-                    <span className="font-medium text-[#331420] text-end leading-snug">
-                      {lang === 'ar'
-                        ? 'المنصورة — حي الجامعة (بجوار مسجد الصباحي)'
-                        : 'Mansoura — Hay El-Gameaa'}
-                    </span>
-                  </div>
+        {/* Live Preparing / Order Details Stage — WhatsApp Send Required BEFORE Booking Confirmation */}
+        {step === 'processing' && lastOrder && (
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain cart-scroll p-4 sm:p-5">
+            <div className="w-full max-w-full min-w-0 flex flex-col items-center text-center">
+              <div className="w-14 h-14 rounded-full bg-[#FDF2F6] text-[#B54268] flex items-center justify-center mb-2.5 ring-4 ring-rose-100/70 shrink-0">
+                {whatsappSent ? (
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600 animate-fade" />
+                ) : prepStage >= 3 ? (
+                  <PackageCheck className="w-7 h-7 animate-fade" />
                 ) : (
-                  <>
-                    <div className="flex justify-between gap-3">
-                      <span className="text-[#8F6877] font-medium shrink-0">
-                        {lang === 'ar' ? 'المدينة:' : 'City:'}
-                      </span>
-                      <span className="font-medium text-[#331420] text-end">{lastOrder.city}</span>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <span className="text-[#8F6877] font-medium shrink-0">
-                        {lang === 'ar' ? 'العنوان:' : 'Address:'}
-                      </span>
-                      <span className="font-medium text-[#331420] text-end leading-snug">
-                        {lastOrder.address}
-                      </span>
-                    </div>
-                  </>
-                )}
-                {lastOrder.promoCode && (
-                  <div className="flex justify-between gap-3">
-                    <span className="text-[#8F6877] font-medium shrink-0">
-                      {lang === 'ar' ? 'كود الخصم:' : 'Promo Code:'}
-                    </span>
-                    <span className="font-bold text-emerald-700">
-                      {lastOrder.promoCode} (-{PROMO_RATES[lastOrder.promoCode] ?? appliedPromoPercent}%)
-                    </span>
-                  </div>
+                  <Loader2 className="w-7 h-7 animate-spin" />
                 )}
               </div>
+              <h3 className="text-base font-bold text-[#331420] leading-snug">
+                {whatsappSent
+                  ? lang === 'ar'
+                    ? 'تم إرسال واتساب — اضغطي تأكيد الحجز'
+                    : 'WhatsApp Sent — Tap Confirm Booking'
+                  : prepStage >= 2
+                  ? lang === 'ar'
+                    ? 'برجاء إرسال الطلب عبر واتساب للحجز'
+                    : 'Please Send on WhatsApp to Reserve'
+                  : lang === 'ar'
+                  ? 'جارٍ تجهيز طلبك الآن...'
+                  : 'Preparing your order...'}
+              </h3>
+              <p className="text-sm font-extrabold text-[#B54268] mt-1 tabular-nums">
+                #{lastOrder.id.replace('ORD-', '')}
+              </p>
+              <p className="text-[11px] text-neutral-500 mt-0.5 tabular-nums">{lastOrder.date}</p>
 
-              <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
-                <p className="text-[11px] font-bold text-[#8F2D4E]">
-                  {lang === 'ar' ? 'المنتجات المطلوبة:' : 'Items:'}
-                </p>
-                {lastOrder.items.map((entry, idx) => (
-                  <div
-                    key={`${entry.product.id}-${idx}`}
-                    className="flex items-start justify-between gap-2 text-[11px]"
-                  >
-                    <span className="text-[#331420] font-medium line-clamp-2 flex-1">
-                      {idx + 1}. {entry.product.name[lang]} × {entry.quantity}
-                    </span>
-                    <span className="text-[#B54268] font-bold tabular-nums shrink-0">
-                      {fmt(entry.product.price * entry.quantity)} {UI_COPY.currency[lang]}
+              {/* Live 3-Step Preparation & WhatsApp Verification Tracker */}
+              <div className="w-full min-w-0 mt-4 p-3.5 rounded-2xl bg-white border border-rose-100 shadow-xs space-y-2.5 text-start">
+                {[
+                  {
+                    isDone: prepStage >= 1,
+                    isActive: prepStage === 0,
+                    icon: ClipboardCheck,
+                    label:
+                      lang === 'ar' ? 'جارٍ تسجيل البيانات...' : 'Submitting order details...',
+                    doneLabel:
+                      lang === 'ar' ? 'تم تسجيل البيانات بنجاح' : 'Details submitted',
+                  },
+                  {
+                    isDone: prepStage >= 2,
+                    isActive: prepStage === 1,
+                    icon: PackageCheck,
+                    label:
+                      lang === 'ar'
+                        ? 'جارٍ تجهيز الطلب...'
+                        : 'Preparing your items...',
+                    doneLabel:
+                      lang === 'ar'
+                        ? lastOrder.fulfillmentType === 'pickup'
+                          ? 'جاهز للتجهيز للاستلام من الفرع'
+                          : 'جاهز للتجهيز والتوصيل'
+                        : lastOrder.fulfillmentType === 'pickup'
+                        ? 'Ready for branch pickup prep'
+                        : 'Ready for delivery prep',
+                  },
+                  {
+                    isDone: whatsappSent,
+                    isActive: prepStage >= 2 && !whatsappSent,
+                    icon: CheckCircle2,
+                    label:
+                      lang === 'ar'
+                        ? 'برجاء إرسال واتساب أولاً للحجز'
+                        : 'Please send on WhatsApp first to book',
+                    doneLabel:
+                      lang === 'ar'
+                        ? 'تم إرسال واتساب — اضغطي تأكيد الحجز'
+                        : 'WhatsApp sent — confirm booking now',
+                  },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 text-xs min-w-0">
+                    <div
+                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors mt-0.5 ${
+                        item.isDone
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : item.isActive
+                          ? 'bg-[#FDF2F6] text-[#B54268]'
+                          : 'bg-neutral-100 text-neutral-400'
+                      }`}
+                    >
+                      {item.isDone ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : item.isActive ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <item.icon className="w-3.5 h-3.5" />
+                      )}
+                    </div>
+                    <span
+                      className={`font-semibold leading-snug min-w-0 break-words pt-0.5 transition-colors ${
+                        item.isDone
+                          ? 'text-emerald-700'
+                          : item.isActive
+                          ? 'text-[#331420]'
+                          : 'text-neutral-400'
+                      }`}
+                    >
+                      {item.isDone ? item.doneLabel : item.label}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex justify-between font-bold text-[#331420]">
-                <span>{UI_COPY.total[lang]}</span>
-                <span className="text-[#B54268] tabular-nums">
-                  {fmt(lastOrder.total)} {UI_COPY.currency[lang]}
-                </span>
+              {/* Full Order Details Card — Strictly Clamped Inside Container Width */}
+              <div className="w-full min-w-0 mt-3.5 p-3.5 rounded-2xl bg-[#FDF2F6]/65 border border-rose-100 text-start text-xs space-y-2 overflow-hidden">
+                <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الحالة:' : 'Status:'}
+                    </span>
+                    <span className="font-bold text-[#B54268] text-end min-w-0 break-words">
+                      {whatsappSent
+                        ? lang === 'ar'
+                          ? 'بانتظار تأكيد الحجز'
+                          : 'Ready to Book'
+                        : lang === 'ar'
+                        ? 'بانتظار إرسال واتساب'
+                        : 'Awaiting WhatsApp'}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'طريقة الاستلام:' : 'Fulfillment:'}
+                    </span>
+                    <span className="font-bold text-[#331420] text-end min-w-0 break-words">
+                      {lastOrder.fulfillmentType === 'pickup'
+                        ? lang === 'ar'
+                          ? 'استلام من الفرع'
+                          : 'Branch Pickup'
+                        : lang === 'ar'
+                        ? 'توصيل لباب البيت'
+                        : 'Home Delivery'}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الاسم:' : 'Name:'}
+                    </span>
+                    <span className="font-bold text-[#331420] text-end min-w-0 break-words">
+                      {lastOrder.customerName}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الموبايل:' : 'Phone:'}
+                    </span>
+                    <span
+                      className="font-semibold text-[#331420] tabular-nums text-end min-w-0 break-all"
+                      dir="ltr"
+                    >
+                      {lastOrder.phone}
+                    </span>
+                  </div>
+                  {lastOrder.fulfillmentType === 'pickup' ? (
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <span className="text-[#8F6877] font-medium shrink-0">
+                        {lang === 'ar' ? 'الفرع:' : 'Branch:'}
+                      </span>
+                      <span className="font-medium text-[#331420] text-end leading-snug min-w-0 break-words">
+                        {lang === 'ar'
+                          ? 'المنصورة — حي الجامعة (بجوار مسجد الصباحي)'
+                          : 'Mansoura — Hay El-Gameaa'}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <span className="text-[#8F6877] font-medium shrink-0">
+                          {lang === 'ar' ? 'المدينة:' : 'City:'}
+                        </span>
+                        <span className="font-medium text-[#331420] text-end min-w-0 break-words">
+                          {lastOrder.city}
+                        </span>
+                      </div>
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <span className="text-[#8F6877] font-medium shrink-0">
+                          {lang === 'ar' ? 'العنوان:' : 'Address:'}
+                        </span>
+                        <span className="font-medium text-[#331420] text-end leading-snug min-w-0 break-words">
+                          {lastOrder.address}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
+                  <p className="text-[11px] font-bold text-[#8F2D4E]">
+                    {lang === 'ar' ? 'المنتجات المطلوبة:' : 'Items:'}
+                  </p>
+                  {lastOrder.items.map((entry, idx) => (
+                    <div
+                      key={`prep-${entry.product.id}-${idx}`}
+                      className="flex items-start justify-between gap-2 text-[11px] min-w-0"
+                    >
+                      <span className="text-[#331420] font-medium min-w-0 break-words flex-1">
+                        {idx + 1}. {entry.product.name[lang]} × {entry.quantity}
+                      </span>
+                      <span className="text-[#B54268] font-bold tabular-nums shrink-0 whitespace-nowrap">
+                        {fmt(entry.product.price * entry.quantity)} {UI_COPY.currency[lang]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 font-bold text-[#331420] min-w-0">
+                  <span>{UI_COPY.total[lang]}</span>
+                  <span className="text-[#B54268] tabular-nums whitespace-nowrap shrink-0">
+                    {fmt(lastOrder.total)} {UI_COPY.currency[lang]}
+                  </span>
+                </div>
+              </div>
+
+              {/* Required Instruction & Warning Banner */}
+              {confirmBlockedMsg && !whatsappSent && (
+                <div className="w-full mt-3 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold flex items-center justify-center gap-1.5 animate-fade">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>
+                    {lang === 'ar'
+                      ? 'لا يمكن تأكيد الحجز قبل إرسال الطلب عبر واتساب أولاً'
+                      : 'Please send your order on WhatsApp first before confirming'}
+                  </span>
+                </div>
+              )}
+
+              {/* Action Buttons: 1) Send WhatsApp FIRST -> 2) Confirm Booking Unlocked */}
+              <div className="mt-4 flex flex-col gap-2.5 w-full">
+                <a
+                  href={`${BRAND_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+                    buildWhatsappInvoice(lastOrder)
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    setWhatsappSent(true);
+                    setConfirmBlockedMsg(false);
+                  }}
+                  className="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold transition-colors shadow-sm"
+                >
+                  {whatsappSent
+                    ? lang === 'ar'
+                      ? '✓ تم فتح واتساب — إعادة الإرسال إن لزم'
+                      : '✓ WhatsApp Opened — Resend if Needed'
+                    : lang === 'ar'
+                    ? '1. إرسال عبر واتساب أولاً للحجز'
+                    : '1. Send on WhatsApp First to Reserve'}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleFinalizeBooking}
+                  aria-disabled={!whatsappSent}
+                  className={`w-full py-2.5 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
+                    whatsappSent
+                      ? 'bg-[#B54268] hover:bg-[#8F2D4E] text-white shadow-sm cursor-pointer'
+                      : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>
+                    {lang === 'ar'
+                      ? '2. تأكيد الطلب (تم الحجز)'
+                      : '2. Confirm Order (Booked)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEditOrderDetails}
+                  className="w-full py-2.5 rounded-full border border-rose-200 bg-[#FDF2F6] hover:bg-[#FAE0E8] text-[#8F2D4E] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'تعديل البيانات' : 'Edit Order Details'}</span>
+                </button>
               </div>
             </div>
+          </div>
+        )}
 
-            <div className="mt-4 flex flex-col gap-2.5 w-full">
-              <a
-                href={`${BRAND_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                  buildWhatsappInvoice(lastOrder)
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold transition-colors shadow-sm"
-              >
+        {/* Final Confirmation View — Shown ONLY After WhatsApp Sent + Confirm Clicked */}
+        {step === 'success' && lastOrder && (
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain cart-scroll p-4 sm:p-5">
+            <div className="w-full max-w-full min-w-0 flex flex-col items-center text-center">
+              <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5 shrink-0">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <h3 className="text-lg font-bold text-[#331420]">
+                {lang === 'ar' ? 'تم الحجز بنجاح!' : 'Booking Confirmed!'}
+              </h3>
+              <p className="text-xs text-emerald-700 font-semibold mt-0.5">
                 {lang === 'ar'
-                  ? 'إرسال تفاصيل الفاتورة كاملة عبر واتساب'
-                  : 'Send Full Order Invoice on WhatsApp'}
-              </a>
-              <button
-                type="button"
-                onClick={handleEditOrderDetails}
-                className="w-full py-2.5 rounded-full border border-rose-200 bg-[#FDF2F6] hover:bg-[#FAE0E8] text-[#8F2D4E] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'تعديل البيانات' : 'Edit Order Details'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="w-full px-6 py-2.5 rounded-full bg-[#331420] text-white text-xs font-semibold hover:bg-[#B54268] transition-colors cursor-pointer"
-              >
-                {UI_COPY.continueShopping[lang]}
-              </button>
+                  ? 'تم إرسال طلبك عبر واتساب وتأكيد الحجز'
+                  : 'Order sent via WhatsApp and reserved successfully'}
+              </p>
+              <p className="text-sm font-extrabold text-[#B54268] mt-1.5 tabular-nums">
+                #{lastOrder.id.replace('ORD-', '')}
+              </p>
+              <p className="text-[11px] text-neutral-500 mt-0.5 tabular-nums">{lastOrder.date}</p>
+
+              {/* Detailed Row-by-Row Order Card — Zero Clipping */}
+              <div className="w-full min-w-0 mt-4 p-3.5 rounded-2xl bg-[#FDF2F6]/65 border border-rose-100 text-start text-xs space-y-2 overflow-hidden">
+                <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الحالة:' : 'Status:'}
+                    </span>
+                    <span className="font-bold text-emerald-700 text-end min-w-0 break-words">
+                      {lang === 'ar' ? 'تم الحجز' : 'Booked'}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'طريقة الاستلام:' : 'Fulfillment:'}
+                    </span>
+                    <span className="font-bold text-[#B54268] text-end min-w-0 break-words">
+                      {lastOrder.fulfillmentType === 'pickup'
+                        ? lang === 'ar'
+                          ? 'حجز واستلام من الفرع'
+                          : 'Branch Pickup'
+                        : lang === 'ar'
+                        ? 'توصيل لباب البيت'
+                        : 'Home Delivery'}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الاسم:' : 'Name:'}
+                    </span>
+                    <span className="font-bold text-[#331420] text-end min-w-0 break-words">
+                      {lastOrder.customerName}
+                    </span>
+                  </div>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="text-[#8F6877] font-medium shrink-0">
+                      {lang === 'ar' ? 'الموبايل:' : 'Phone:'}
+                    </span>
+                    <span
+                      className="font-semibold text-[#331420] tabular-nums text-end min-w-0 break-all"
+                      dir="ltr"
+                    >
+                      {lastOrder.phone}
+                    </span>
+                  </div>
+                  {lastOrder.fulfillmentType === 'pickup' ? (
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <span className="text-[#8F6877] font-medium shrink-0">
+                        {lang === 'ar' ? 'الفرع:' : 'Branch:'}
+                      </span>
+                      <span className="font-medium text-[#331420] text-end leading-snug min-w-0 break-words">
+                        {lang === 'ar'
+                          ? 'المنصورة — حي الجامعة (بجوار مسجد الصباحي)'
+                          : 'Mansoura — Hay El-Gameaa'}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <span className="text-[#8F6877] font-medium shrink-0">
+                          {lang === 'ar' ? 'المدينة:' : 'City:'}
+                        </span>
+                        <span className="font-medium text-[#331420] text-end min-w-0 break-words">
+                          {lastOrder.city}
+                        </span>
+                      </div>
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <span className="text-[#8F6877] font-medium shrink-0">
+                          {lang === 'ar' ? 'العنوان:' : 'Address:'}
+                        </span>
+                        <span className="font-medium text-[#331420] text-end leading-snug min-w-0 break-words">
+                          {lastOrder.address}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  {lastOrder.promoCode && (
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <span className="text-[#8F6877] font-medium shrink-0">
+                        {lang === 'ar' ? 'كود الخصم:' : 'Promo Code:'}
+                      </span>
+                      <span className="font-bold text-emerald-700 text-end min-w-0 break-words">
+                        {lastOrder.promoCode} (-{PROMO_RATES[lastOrder.promoCode] ?? appliedPromoPercent}%)
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 pb-2 border-b border-rose-200/60">
+                  <p className="text-[11px] font-bold text-[#8F2D4E]">
+                    {lang === 'ar' ? 'المنتجات المطلوبة:' : 'Items:'}
+                  </p>
+                  {lastOrder.items.map((entry, idx) => (
+                    <div
+                      key={`${entry.product.id}-${idx}`}
+                      className="flex items-start justify-between gap-2 text-[11px] min-w-0"
+                    >
+                      <span className="text-[#331420] font-medium min-w-0 break-words flex-1">
+                        {idx + 1}. {entry.product.name[lang]} × {entry.quantity}
+                      </span>
+                      <span className="text-[#B54268] font-bold tabular-nums shrink-0 whitespace-nowrap">
+                        {fmt(entry.product.price * entry.quantity)} {UI_COPY.currency[lang]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 font-bold text-[#331420] min-w-0">
+                  <span>{UI_COPY.total[lang]}</span>
+                  <span className="text-[#B54268] tabular-nums whitespace-nowrap shrink-0">
+                    {fmt(lastOrder.total)} {UI_COPY.currency[lang]}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-2.5 w-full">
+                <a
+                  href={`${BRAND_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+                    buildWhatsappInvoice(lastOrder)
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold transition-colors shadow-sm"
+                >
+                  {lang === 'ar'
+                    ? 'إعادة فتح رسالة واتساب'
+                    : 'Reopen WhatsApp Message'}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleEditOrderDetails}
+                  className="w-full py-2.5 rounded-full border border-rose-200 bg-[#FDF2F6] hover:bg-[#FAE0E8] text-[#8F2D4E] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'تعديل البيانات' : 'Edit Order Details'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="w-full px-6 py-2.5 rounded-full bg-[#331420] text-white text-xs font-semibold hover:bg-[#B54268] transition-colors cursor-pointer"
+                >
+                  {UI_COPY.continueShopping[lang]}
+                </button>
+              </div>
             </div>
           </div>
         )}

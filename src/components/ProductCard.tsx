@@ -89,22 +89,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             : 'opacity-100 scale-100 translate-y-0'
         }`}
       >
-        {/* Image Stage */}
-        <div className="relative bg-white p-3 pt-4 pb-5 aspect-[4/3.8] flex items-center justify-center overflow-hidden">
-          {/* Top-left discount & top-seller badges */}
-          <div className="absolute top-2.5 start-2.5 z-10 flex flex-col items-start gap-1 pointer-events-none">
-            {product.discountBadge && (
-              <span className="px-2.5 py-1 rounded-full bg-[#B54268] text-white text-[10px] font-bold leading-none shadow-xs whitespace-nowrap">
-                {product.discountBadge[lang]}
-              </span>
-            )}
-            {product.isTopSeller && (
-              <span className="px-2.5 py-1 rounded-full bg-[#D14B75] text-white text-[10px] font-bold leading-none shadow-xs whitespace-nowrap">
-                {UI_COPY.topSeller[lang]}
-              </span>
-            )}
-          </div>
-
+        {/* Clean Spacious Image Stage — zero overlay badges, maximum product clarity */}
+        <div
+          className={`relative bg-white aspect-[4/4.4] flex items-center justify-center overflow-hidden ${
+            hasMultipleImages ? 'p-1.5 pb-6' : 'p-1.5'
+          }`}
+        >
           {/* Top-right favorite heart */}
           <button
             type="button"
@@ -113,10 +103,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onToggleFavorite(product.id);
             }}
             aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-            className="absolute top-1.5 end-1.5 z-10 w-10 h-10 flex items-center justify-center rounded-full hover:bg-neutral-100/80 transition-colors cursor-pointer"
+            className="absolute top-1.5 end-1.5 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 hover:bg-white shadow-xs transition-colors cursor-pointer"
           >
             <Heart
-              className={`w-5 h-5 transition-colors ${
+              className={`w-4.5 h-4.5 transition-colors ${
                 isFavorite
                   ? 'fill-[#B54268] text-[#B54268]'
                   : 'text-neutral-400 fill-neutral-300/60 hover:text-[#B54268]'
@@ -124,7 +114,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             />
           </button>
 
-          {/* Product Image — tapping cycles Photo 1 -> Photo 2 -> Photo 1 when multiple photos exist */}
+          {/* Product Image — fills the stage cleanly without cropping */}
           <button
             type="button"
             onClick={handleImageClick}
@@ -154,7 +144,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 animate-fade"
               />
             ) : (
-              <div className="w-[82%] h-[82%] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+              <div className="w-[88%] h-[88%] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <ProductArt variant={product.art} className="w-full h-full" />
               </div>
             )}
@@ -163,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Multi-Image Dots Indicator — signals tap-to-flip gallery cleanly */}
           {hasMultipleImages && (
             <div
-              className="absolute bottom-1.5 inset-x-0 flex items-center justify-center gap-1.5 z-10"
+              className="absolute bottom-2 inset-x-0 flex items-center justify-center gap-1.5 z-10"
               aria-hidden="true"
             >
               {images.map((url, idx) => (

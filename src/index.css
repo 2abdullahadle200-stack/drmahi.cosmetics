@@ -45,6 +45,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cart-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.cart-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @keyframes slideUpSheet {
   from {
     transform: translateY(24px);
@@ -225,13 +236,107 @@
   animation-play-state: paused;
 }
 
+/* VIP Special Offers Banner — Floating, Pausing, Flipping & Soaring Products */
+@keyframes vipFlyLeft {
+  0% {
+    transform: translate(-36px, 145%) scale(0.76) rotate(-22deg);
+    opacity: 0;
+  }
+  16% {
+    transform: translate(0, 6%) scale(1.06) rotate(-8deg);
+    opacity: 1;
+  }
+  26% {
+    transform: translate(0, 0%) scale(1) rotate(-5deg);
+    opacity: 1;
+  }
+  42% {
+    transform: translate(2px, -5%) scale(1.02) rotate(-3deg);
+    opacity: 1;
+  }
+  52% {
+    transform: translate(-2px, 6%) scale(0.96, 1.04) rotate(-10deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(16px, -135%) scale(0.88) rotate(340deg);
+    opacity: 0.9;
+  }
+  76%,
+  100% {
+    transform: translate(18px, -165%) scale(0.72) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vipFlyRight {
+  0% {
+    transform: translate(36px, 145%) scale(0.76) rotate(22deg);
+    opacity: 0;
+  }
+  16% {
+    transform: translate(0, 6%) scale(1.06) rotate(8deg);
+    opacity: 1;
+  }
+  26% {
+    transform: translate(0, 0%) scale(1) rotate(5deg);
+    opacity: 1;
+  }
+  42% {
+    transform: translate(-2px, -5%) scale(1.02) rotate(3deg);
+    opacity: 1;
+  }
+  52% {
+    transform: translate(2px, 6%) scale(0.96, 1.04) rotate(10deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(-16px, -135%) scale(0.88) rotate(-340deg);
+    opacity: 0.9;
+  }
+  76%,
+  100% {
+    transform: translate(-18px, -165%) scale(0.72) rotate(-360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vipAuraPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+.animate-vip-fly-left {
+  animation: vipFlyLeft 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-vip-fly-right {
+  animation: vipFlyRight 4.8s cubic-bezier(0.22, 1, 0.36, 1) 2.2s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-vip-aura {
+  animation: vipAuraPulse 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-mahi-bag,
   .animate-mahi-drop,
   .animate-mahi-badge,
   .animate-mahi-handle,
   .animate-marquee-ltr,
-  .animate-marquee-rtl {
+  .animate-marquee-rtl,
+  .animate-vip-fly-left,
+  .animate-vip-fly-right,
+  .animate-vip-aura {
     animation: none !important;
   }
 }

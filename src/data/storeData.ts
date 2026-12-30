@@ -278,8 +278,8 @@ export const PRODUCTS: Product[] = [
       ar: 'غسول بيوديرما سيبيوم جل موسانت 500 مل',
     },
     description: {
-      en: 'Purifying foaming cleansing gel that eliminates excess sebum without drying combination or oily skin. Tap the image to flip between all 3 studio photos.',
-      ar: 'غسول بيوديرما المنقي للبشرة المختلطة والدهنية يزيل الدهون الزائدة بدون جفاف. اضغطي على الصورة للتبديل بين 3 صور للمنتج.',
+      en: 'Purifying foaming cleansing gel that eliminates excess sebum without drying combination or oily skin.',
+      ar: 'غسول بيوديرما المنقي للبشرة المختلطة والدهنية يزيل الدهون الزائدة بدون جفاف.',
     },
     usage: {
       en: 'Massage onto damp face morning and evening, lather well, then rinse and pat dry.',
@@ -288,7 +288,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'cleansers',
     ingredientId: 'niacinamide',
     price: 0,
-    discountBadge: { en: '3 Photos', ar: '3 صور' },
     isTopSeller: true,
     isLimitedOffer: true,
     isNewArrival: true,
@@ -314,8 +313,8 @@ export const PRODUCTS: Product[] = [
       ar: 'زيت التنظيف سنتيلا من د. ماهي كوزماتيكس 200 مل',
     },
     description: {
-      en: 'Signature deep cleansing and nourishing Centella oil that gently dissolves makeup, sunscreen, and impurities. Tap image to switch between bottle & oil splash photos.',
-      ar: 'زيت التنظيف العميق والمغذي بخلاصة السنتيلا لإزالة الميك أب والواقي الشمسي بلطف. اضغطي على الصورة لمشاهدة الصورة الثانية.',
+      en: 'Signature deep cleansing and nourishing Centella oil that gently dissolves makeup, sunscreen, and impurities.',
+      ar: 'زيت التنظيف العميق والمغذي بخلاصة السنتيلا لإزالة الميك أب والواقي الشمسي بلطف.',
     },
     usage: {
       en: 'Massage 2 pumps onto dry skin, emulsify with lukewarm water, then rinse clean.',
@@ -324,7 +323,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'cleansers',
     ingredientId: 'centella',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isTopSeller: true,
     isLimitedOffer: true,
     isNewArrival: true,
@@ -349,8 +347,8 @@ export const PRODUCTS: Product[] = [
       ar: 'مجموعة ميك أب كيكو ميلانو الكاملة (ليب جلوس + ماسكارا + بلاشر + روج)',
     },
     description: {
-      en: 'Curated Italian glam set combining 3D Hydra Lip Gloss, Extra Volume Mascara, Silky Pink Blush, and Satin Lipstick. Tap the photo to preview the mascara detail.',
-      ar: 'مجموعة كيكو ميلانو الإيطالية المتكاملة تشمل ليب جلوس 3D، ماسكارا سوداء، بلاشر وردي، وروج. اضغطي على الصورة للتبديل.',
+      en: 'Curated Italian glam set combining 3D Hydra Lip Gloss, Extra Volume Mascara, Silky Pink Blush, and Satin Lipstick.',
+      ar: 'مجموعة كيكو ميلانو الإيطالية المتكاملة تشمل ليب جلوس 3D، ماسكارا سوداء، بلاشر وردي، وروج.',
     },
     usage: {
       en: 'Sweep blush across cheeks, apply lipstick with lip gloss topper, and coat lashes.',
@@ -358,7 +356,6 @@ export const PRODUCTS: Product[] = [
     },
     categoryId: 'lips-eyes',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isTopSeller: true,
     isLimitedOffer: true,
     isBestDeal: true,
@@ -383,7 +380,7 @@ export const PRODUCTS: Product[] = [
       ar: 'ماسكارا كيكو ميلانو الأصلية لتكثيف وتطويل الرموش',
     },
     description: {
-      en: 'Rich jet-black clump-free formula with precision brush wand for lifted, fuller lashes all day. Tap photo to see the full matching KIKO set.',
+      en: 'Rich jet-black clump-free formula with precision brush wand for lifted, fuller lashes all day.',
       ar: 'تركيبة سوداء فاحمة بدون تكتل تمنح الرموش كثافة وطول واضح طوال اليوم.',
     },
     usage: {
@@ -392,7 +389,6 @@ export const PRODUCTS: Product[] = [
     },
     categoryId: 'lips-eyes',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isNewArrival: true,
     isBestDeal: true,
     rating: 4.9,
@@ -424,7 +420,6 @@ export const PRODUCTS: Product[] = [
     },
     categoryId: 'makeup',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isTopSeller: true,
     isLimitedOffer: true,
     isBestDeal: true,
@@ -448,7 +443,7 @@ export const PRODUCTS: Product[] = [
       ar: 'فاونديشن هدى بيوتي إيزي بلور Airbrush 30 مل',
     },
     description: {
-      en: 'Weightless serum-like airbrush foundation that blurs pores with a smooth, natural finish all day. Tap photo to view campaign look.',
+      en: 'Weightless serum-like airbrush foundation that blurs pores with a smooth, natural finish all day.',
       ar: 'فاونديشن هدى بيوتي الأصلي بقوام خفيف وتغطية طبيعية تخفي المسام وتدوم طوال اليوم.',
     },
     usage: {
@@ -457,7 +452,6 @@ export const PRODUCTS: Product[] = [
     },
     categoryId: 'foundation',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isTopSeller: true,
     isLimitedOffer: true,
     isBestDeal: true,
@@ -481,8 +475,8 @@ export const PRODUCTS: Product[] = [
       ar: 'غسول سنتيلا بورمايزنج لتنظيف المسام العميق 125 مل',
     },
     description: {
-      en: 'Pure Madagascar Centella & Himalayan Pink Salt foaming cleanser that clears pores and balances oil. Tap photo to view the full 5-step Poremizing routine guide!',
-      ar: 'غسول سنتيلا الأصلي بالملح الوردي لتنظيف المسام بعمق وتوازن الدهون. اضغطي على الصورة لعرض روتين المجموعة الكامل.',
+      en: 'Pure Madagascar Centella & Himalayan Pink Salt foaming cleanser that clears pores and balances oil.',
+      ar: 'غسول سنتيلا الأصلي بالملح الوردي لتنظيف المسام بعمق وتوازن الدهون.',
     },
     usage: {
       en: 'Create rich lather with water, massage gently, and rinse clean.',
@@ -491,7 +485,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'korean',
     ingredientId: 'centella',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isNewArrival: true,
     isSaveMore: true,
     isLimitedOffer: true,
@@ -502,7 +495,6 @@ export const PRODUCTS: Product[] = [
     imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.06_PM_5ce1504c.jpeg',
     gallery: [
       '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.06_PM_5ce1504c.jpeg',
-      '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.14_PM_b28ebe02.jpeg',
     ],
     art: 'moisturizer_pump',
   },
@@ -525,7 +517,6 @@ export const PRODUCTS: Product[] = [
     categoryId: 'serums',
     ingredientId: 'pdrn',
     price: 0,
-    discountBadge: { en: '2 Photos', ar: 'صورتان' },
     isTopSeller: true,
     isNewArrival: true,
     isSaveMore: true,
@@ -536,7 +527,6 @@ export const PRODUCTS: Product[] = [
     imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.04_PM_1__755d52d3.jpeg',
     gallery: [
       '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.04_PM_1__755d52d3.jpeg',
-      '/assets/aistudio/WhatsApp_Image_2026-12-30_at_1.32.12_PM_32b41c8a.jpeg',
     ],
     art: 'vitamin_c_serum',
   },
