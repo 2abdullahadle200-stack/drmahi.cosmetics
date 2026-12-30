@@ -1,0 +1,6 @@
+{
+  "name": "Al-Shifa Pharmacy",
+  "description": "Online pharmacy storefront featuring seasonal offers, dermatological skincare, vitamins, medications, bilingual EN/AR support, and express delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

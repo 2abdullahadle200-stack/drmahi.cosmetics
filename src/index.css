@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Cairo", ui-serif, Georgia, serif;
+  --font-arabic: "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Luxury Feminine Beauty Palette — Dr. Mahi Cosmetics */
+  --color-brand: #b54268;
+  --color-brand-dark: #8f2d4e;
+  --color-brand-soft: #fdf2f6;
+  --color-plum-deep: #331420;
+  --color-rose-gold: #c9927e;
+  --color-blush: #fae0e8;
+  --color-champagne: #f6ebe3;
+  --color-obsidian: #2d141f;
+}
+
+@layer base {
+  html,
+  body {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    background-color: #fffbfc;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Branded Dr. Mahi Shopping Bag Catch Animations */
+@keyframes mahiBagRise {
+  0% {
+    transform: translateY(90px) scale(0.72);
+    opacity: 0;
+  }
+  20% {
+    transform: translateY(-6px) scale(1.04);
+    opacity: 1;
+  }
+  34% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(10px) scale(1.07, 0.92);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-5px) scale(0.97, 1.05);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  90% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(36px) scale(0.86);
+    opacity: 0;
+  }
+}
+
+@keyframes mahiProductDrop {
+  0% {
+    transform: translateY(-120px) scale(1.15) rotate(-14deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(-76px) scale(1.08) rotate(-8deg);
+    opacity: 1;
+  }
+  44% {
+    transform: translateY(14px) scale(0.78) rotate(6deg);
+    opacity: 1;
+  }
+  56% {
+    transform: translateY(28px) scale(0.45) rotate(12deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(28px) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes mahiBagBadgePop {
+  0%,
+  46% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+  72% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes mahiHandleFlex {
+  0%,
+  45% {
+    transform: scaleY(1);
+  }
+  54% {
+    transform: scaleY(0.78);
+  }
+  66% {
+    transform: scaleY(1.08);
+  }
+  78%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-sheet {
+  animation: slideUpSheet 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fade {
+  animation: fadeIn 180ms ease-out;
+}
+
+.animate-mahi-bag {
+  animation: mahiBagRise 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-mahi-drop {
+  animation: mahiProductDrop 1450ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+}
+
+.animate-mahi-badge {
+  animation: mahiBagBadgePop 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-mahi-handle {
+  transform-origin: bottom center;
+  animation: mahiHandleFlex 1450ms ease-out forwards;
+}
+
+@keyframes mahiMarqueeLtr {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes mahiMarqueeRtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: mahiMarqueeLtr 26s linear infinite;
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: mahiMarqueeRtl 26s linear infinite;
+}
+
+.marquee-wrap:hover .animate-marquee-ltr,
+.marquee-wrap:hover .animate-marquee-rtl {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mahi-bag,
+  .animate-mahi-drop,
+  .animate-mahi-badge,
+  .animate-mahi-handle,
+  .animate-marquee-ltr,
+  .animate-marquee-rtl {
+    animation: none !important;
+  }
+}
